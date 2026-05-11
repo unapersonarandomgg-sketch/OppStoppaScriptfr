@@ -27,49 +27,32 @@ sound.Parent = handle
 
 local debounce = false
 
--- OBJETOS
-local function deletePart(part)
-	if not part:IsA("BasePart") then return end
-
-	part.LocalTransparencyModifier = 1
-	part.CanCollide = false
-
-	local smoke = Instance.new("Smoke")
-	smoke.Size = 12
-	smoke.RiseVelocity = 10
-	smoke.Parent = part
-
-	task.delay(2,function()
-		smoke:Destroy()
-	end)
-end
-
--- JUGADORES
+-- EFECTO JUGADOR
 local function deleteCharacter(char)
-	
+
 	-- ocultar partes
 	for _,v in pairs(char:GetDescendants()) do
-		
+
 		if v:IsA("BasePart") then
 			v.LocalTransparencyModifier = 1
 			v.CanCollide = false
-			
+
 			local smoke = Instance.new("Smoke")
 			smoke.Size = 8
 			smoke.RiseVelocity = 8
 			smoke.Parent = v
-			
+
 			task.delay(2,function()
 				smoke:Destroy()
 			end)
 		end
-		
-		-- ocultar nametag / display
+
+		-- ocultar nametag
 		if v:IsA("Humanoid") then
 			v.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 		end
-		
-		-- ocultar guis encima del personaje
+
+		-- ocultar billboards
 		if v:IsA("BillboardGui") then
 			v.Enabled = false
 		end
@@ -77,11 +60,12 @@ local function deleteCharacter(char)
 
 	-- TEXTO MEME
 	local head = char:FindFirstChild("Head")
-	
+
 	if head then
 		local gui = Instance.new("BillboardGui")
 		gui.Size = UDim2.new(0,200,0,50)
 		gui.StudsOffset = Vector3.new(0,3,0)
+		gui.AlwaysOnTop = true
 		gui.Parent = head
 
 		local txt = Instance.new("TextLabel")
@@ -100,32 +84,33 @@ local function deleteCharacter(char)
 end
 
 tool.Activated:Connect(function()
+
 	if debounce then return end
 	debounce = true
 
 	local target = mouse.Target
 
 	if target then
-		
-		sound:Play()
-
-		-- FLASH
-		local light = Instance.new("PointLight")
-		light.Color = Color3.fromRGB(255,0,0)
-		light.Range = 25
-		light.Brightness = 8
-		light.Parent = handle
-
-		task.delay(0.15,function()
-			light:Destroy()
-		end)
 
 		local char = target:FindFirstAncestorOfClass("Model")
 
+		-- SOLO FUNCIONA EN JUGADORES
 		if char and Players:GetPlayerFromCharacter(char) then
+
+			sound:Play()
+
+			-- FLASH
+			local light = Instance.new("PointLight")
+			light.Color = Color3.fromRGB(255,0,0)
+			light.Range = 25
+			light.Brightness = 8
+			light.Parent = handle
+
+			task.delay(0.15,function()
+				light:Destroy()
+			end)
+
 			deleteCharacter(char)
-		else
-			deletePart(target)
 		end
 	end
 
