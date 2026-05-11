@@ -1,0 +1,134 @@
+-- LocalScript - StarterPlayerScripts
+
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+local mouse = player:GetMouse()
+
+-- TOOL
+local tool = Instance.new("Tool")
+tool.Name = "Opp Stoppa 📱"
+tool.RequiresHandle = true
+
+local handle = Instance.new("Part")
+handle.Name = "Handle"
+handle.Size = Vector3.new(1,2,0.2)
+handle.Color = Color3.fromRGB(15,15,15)
+handle.Material = Enum.Material.SmoothPlastic
+handle.Parent = tool
+
+tool.Parent = player.Backpack
+
+-- SONIDO
+local sound = Instance.new("Sound")
+sound.SoundId = "rbxassetid://9118828564"
+sound.Volume = 3
+sound.Parent = handle
+
+local debounce = false
+
+-- OBJETOS
+local function deletePart(part)
+	if not part:IsA("BasePart") then return end
+
+	part.LocalTransparencyModifier = 1
+	part.CanCollide = false
+
+	local smoke = Instance.new("Smoke")
+	smoke.Size = 12
+	smoke.RiseVelocity = 10
+	smoke.Parent = part
+
+	task.delay(2,function()
+		smoke:Destroy()
+	end)
+end
+
+-- JUGADORES
+local function deleteCharacter(char)
+	
+	-- ocultar partes
+	for _,v in pairs(char:GetDescendants()) do
+		
+		if v:IsA("BasePart") then
+			v.LocalTransparencyModifier = 1
+			v.CanCollide = false
+			
+			local smoke = Instance.new("Smoke")
+			smoke.Size = 8
+			smoke.RiseVelocity = 8
+			smoke.Parent = v
+			
+			task.delay(2,function()
+				smoke:Destroy()
+			end)
+		end
+		
+		-- ocultar nametag / display
+		if v:IsA("Humanoid") then
+			v.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		end
+		
+		-- ocultar guis encima del personaje
+		if v:IsA("BillboardGui") then
+			v.Enabled = false
+		end
+	end
+
+	-- TEXTO MEME
+	local head = char:FindFirstChild("Head")
+	
+	if head then
+		local gui = Instance.new("BillboardGui")
+		gui.Size = UDim2.new(0,200,0,50)
+		gui.StudsOffset = Vector3.new(0,3,0)
+		gui.Parent = head
+
+		local txt = Instance.new("TextLabel")
+		txt.Size = UDim2.new(1,0,1,0)
+		txt.BackgroundTransparency = 1
+		txt.Text = "OPP ELIMINATED ❌"
+		txt.TextScaled = true
+		txt.TextColor3 = Color3.fromRGB(255,0,0)
+		txt.Font = Enum.Font.Arcade
+		txt.Parent = gui
+
+		task.delay(2,function()
+			gui:Destroy()
+		end)
+	end
+end
+
+tool.Activated:Connect(function()
+	if debounce then return end
+	debounce = true
+
+	local target = mouse.Target
+
+	if target then
+		
+		sound:Play()
+
+		-- FLASH
+		local light = Instance.new("PointLight")
+		light.Color = Color3.fromRGB(255,0,0)
+		light.Range = 25
+		light.Brightness = 8
+		light.Parent = handle
+
+		task.delay(0.15,function()
+			light:Destroy()
+		end)
+
+		local char = target:FindFirstAncestorOfClass("Model")
+
+		if char and Players:GetPlayerFromCharacter(char) then
+			deleteCharacter(char)
+		else
+			deletePart(target)
+		end
+	end
+
+	task.wait(0.5)
+	debounce = false
+end)
